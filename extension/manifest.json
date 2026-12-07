@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "arXiv Reader",
+  "version": "1.0.0",
+  "description": "A modern reading view for arXiv: restyled abstract pages and HTML papers, a themed PDF viewer, and reference pop-ups with direct links.",
+  "minimum_chrome_version": "140",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "arXiv Reader settings",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": [
+    "https://arxiv.org/*",
+    "https://www.arxiv.org/*",
+    "https://export.arxiv.org/*",
+    "https://ar5iv.labs.arxiv.org/*",
+    "https://ar5iv.org/*",
+    "https://api.semanticscholar.org/*",
+    "https://api.openalex.org/*",
+    "https://api.crossref.org/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://arxiv.org/abs/*", "https://www.arxiv.org/abs/*"],
+      "css": ["content/fonts.css", "content/base.css", "content/abs.css"],
+      "js": ["common/settings.js", "common/refs.js", "common/ui.js", "content/abs.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://arxiv.org/html/*",
+        "https://www.arxiv.org/html/*",
+        "https://ar5iv.labs.arxiv.org/html/*",
+        "https://ar5iv.org/html/*",
+        "https://ar5iv.org/abs/*"
+      ],
+      "css": ["content/fonts.css", "content/base.css", "content/html.css"],
+      "js": ["common/settings.js", "common/refs.js", "common/ui.js", "content/html.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/*", "common/ui.css", "viewer/*", "lib/*", "icons/*"],
+      "matches": [
+        "https://arxiv.org/*",
+        "https://www.arxiv.org/*",
+        "https://ar5iv.labs.arxiv.org/*",
+        "https://ar5iv.org/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

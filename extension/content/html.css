@@ -1,0 +1,230 @@
+/* HTML paper reader styles. arXiv's own CSS lives in cascade layers, so these
+   un-layered rules win without !important. Scoped to html.axr-on.axr-paper. */
+
+/* ---------- page chrome ---------- */
+html.axr-on.axr-paper body {
+  display: block; margin: 0; padding: 0; background: var(--axr-bg); color: var(--axr-fg);
+  font-size: 16px;
+}
+html.axr-on.axr-paper body > header.arxiv-html-header,
+html.axr-on.axr-paper body > nav.ltx_page_navbar,
+html.axr-on.axr-paper body > .ds-announcement,
+html.axr-on.axr-paper body > footer,
+html.axr-on.axr-paper #fixed-buttons-container,
+html.axr-on.axr-paper #infobox,
+html.axr-on.axr-paper .ltx_page_logo,
+html.axr-on.axr-paper .ltx_page_footer { display: none; }
+
+html.axr-on.axr-paper .ltx_page_main {
+  contain: none; display: block; max-width: none; width: auto; margin: 0; padding: 104px 28px 120px; background: none;
+}
+html.axr-on.axr-paper .ltx_page_content {
+  max-width: var(--axr-measure); margin: 0 auto; padding: 0; background: none; border: 0; box-shadow: none;
+}
+html.axr-on.axr-paper[data-axr-cols="2"] .ltx_page_content { max-width: min(calc(var(--axr-measure) * 1.72), 1320px); }
+
+/* ---------- base typography ---------- */
+html.axr-on.axr-paper article.ltx_document {
+  font-family: var(--axr-font); font-size: var(--axr-size); line-height: var(--axr-lh); color: var(--axr-fg);
+  max-width: none; width: auto; margin: 0; padding: 0; background: none;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  font-kerning: normal; font-variant-ligatures: common-ligatures; font-feature-settings: "kern", "liga", "onum" 0;
+  overflow-wrap: break-word;
+}
+/* zero-specificity reset: beats arXiv's layered fonts, loses to every rule below */
+:where(html.axr-on.axr-paper article.ltx_document) :where(*:not(math, math *)) { font-family: inherit; }
+html.axr-on.axr-paper article.ltx_document math,
+html.axr-on.axr-paper article.ltx_document math * { font-family: 'Libertinus Math', 'STIX Two Math', 'Cambria Math', math; }
+html.axr-on.axr-paper article.ltx_document math { font-size: 1.02em; color: inherit; }
+html.axr-on.axr-paper .ltx_p { margin: 0 0 .9em; hyphens: manual; }
+html.axr-on.axr-paper[data-axr-justify="1"] .ltx_p,
+html.axr-on.axr-paper[data-axr-justify="1"] .ltx_bibblock { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+html.axr-on.axr-paper .ltx_para { margin: 0 0 .2em; }
+html.axr-on.axr-paper .ltx_font_typewriter,
+html.axr-on.axr-paper .ltx_verbatim,
+html.axr-on.axr-paper code { font-family: var(--axr-mono) !important; font-size: .86em; }
+html.axr-on.axr-paper .ltx_font_smallcaps { font-variant: small-caps; }
+html.axr-on.axr-paper .ltx_text.ltx_font_bold { font-weight: 650; }
+
+/* links */
+html.axr-on.axr-paper article a,
+html.axr-on.axr-paper article a.ltx_ref { color: var(--axr-accent); text-decoration: none; }
+html.axr-on.axr-paper article a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+html.axr-on.axr-paper article .ltx_url { overflow-wrap: anywhere; }
+html.axr-on.axr-paper cite.ltx_cite { font-style: normal; color: var(--axr-muted); }
+html.axr-on.axr-paper cite.ltx_cite a.ltx_ref {
+  color: var(--axr-accent); border-radius: 4px; padding: 0 1px; transition: background .15s;
+}
+html.axr-on.axr-paper cite.ltx_cite a.ltx_ref:hover { background: color-mix(in srgb, var(--axr-accent) 12%, transparent); text-decoration: none; }
+
+/* ---------- front matter ---------- */
+html.axr-on.axr-paper .axr-paper-kicker {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px;
+  font: 500 13px/1.4 var(--axr-ui); color: var(--axr-muted);
+}
+html.axr-on.axr-paper .axr-paper-kicker .axr-cat {
+  padding: 3px 9px; border-radius: 999px; font-weight: 650; color: var(--axr-accent);
+  background: color-mix(in srgb, var(--axr-accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--axr-accent) 22%, transparent);
+}
+html.axr-on.axr-paper .axr-paper-kicker .dot { color: var(--axr-faint); }
+html.axr-on.axr-paper h1.ltx_title_document {
+  font-family: var(--axr-font-display, var(--axr-font)); font-size: clamp(32px, 2.05em, 52px); line-height: 1.1; font-weight: 600;
+  letter-spacing: -.015em; margin: 0 0 24px; text-align: left; color: var(--axr-fg); text-wrap: balance;
+}
+html.axr-on.axr-paper[data-axr-font="libertinus"] h1.ltx_title_document,
+html.axr-on.axr-paper[data-axr-font="libertinus-sans"] h1.ltx_title_document { font-weight: 400; }
+html.axr-on.axr-paper .ltx_authors {
+  display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 30px; padding: 0 0 26px; border-bottom: 1px solid var(--axr-border);
+  font: 400 15px/1.5 var(--axr-ui); text-align: left;
+}
+html.axr-on.axr-paper .ltx_authors * { font-family: var(--axr-ui); }
+html.axr-on.axr-paper .ltx_creator { display: inline-flex; flex-direction: column; margin: 0; padding: 0; text-align: left; max-width: 100%; }
+html.axr-on.axr-paper .ltx_author_before { display: none; }
+html.axr-on.axr-paper .ltx_personname { font-weight: 600; color: var(--axr-fg); font-size: 15px; }
+html.axr-on.axr-paper .ltx_author_notes { display: block; position: static; }
+html.axr-on.axr-paper .ltx_author_notes_content { display: block; position: static; font-size: 13px; color: var(--axr-muted); background: none; border: 0; box-shadow: none; padding: 0; }
+html.axr-on.axr-paper .ltx_author_notes_content .ltx_contact_name { display: none; }
+html.axr-on.axr-paper .ltx_author_notes_content .ltx_text.ltx_font_bold { font-weight: 400; }
+html.axr-on.axr-paper .ltx_authors.axr-hidden { display: none; }
+html.axr-on.axr-paper .axr-authors {
+  margin: 0 0 30px; padding: 0 0 26px; border-bottom: 1px solid var(--axr-border); font-family: var(--axr-ui);
+}
+html.axr-on.axr-paper .axr-authors .names { display: flex; flex-wrap: wrap; font-size: 15.5px; line-height: 1.65; font-weight: 550; color: var(--axr-fg); }
+html.axr-on.axr-paper .axr-authors .names span:not(:last-child)::after { content: ","; margin-right: .4em; font-weight: 400; color: var(--axr-muted); }
+html.axr-on.axr-paper .axr-authors .affils { margin-top: 6px; font-size: 13.5px; line-height: 1.5; color: var(--axr-muted); }
+html.axr-on.axr-paper .axr-bib-noTags .ltx_tag_bibitem { display: none; }
+html.axr-on.axr-paper .axr-bib-noTags .ltx_bibitem { padding-left: 1.6em; text-indent: -.9em; }
+html.axr-on.axr-paper .axr-bib-noTags .ltx_bibitem .axr-bibchips { text-indent: 0; }
+html.axr-on.axr-paper .ltx_dates { font: 400 13px var(--axr-ui); color: var(--axr-muted); text-align: left; }
+
+html.axr-on.axr-paper .ltx_abstract {
+  margin: 0 0 44px; padding: 26px 30px 22px; background: var(--axr-surface); border-radius: 16px; border: 0; width: auto;
+  font-size: .97em;
+}
+html.axr-on.axr-paper .ltx_abstract .ltx_title_abstract,
+html.axr-on.axr-paper .ltx_keywords .ltx_title,
+html.axr-on.axr-paper .ltx_classification .ltx_title {
+  font: 650 12px/1.3 var(--axr-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--axr-accent);
+  margin: 0 0 12px; text-align: left;
+}
+html.axr-on.axr-paper .ltx_abstract .ltx_p:last-child { margin-bottom: 0; }
+html.axr-on.axr-paper .ltx_keywords, html.axr-on.axr-paper .ltx_classification { font-size: .92em; color: var(--axr-muted); margin-bottom: 24px; }
+
+/* ---------- headings ---------- */
+html.axr-on.axr-paper .ltx_title { color: var(--axr-fg); text-wrap: balance; }
+html.axr-on.axr-paper h2.ltx_title, html.axr-on.axr-paper .ltx_title_section, html.axr-on.axr-paper .ltx_title_bibliography,
+html.axr-on.axr-paper .ltx_title_appendix {
+  font-family: var(--axr-font-display, var(--axr-font)); font-size: 1.62em; line-height: 1.2; font-weight: 600;
+  letter-spacing: -.01em; margin: 2.2em 0 .75em; padding: 0; border: 0;
+}
+html.axr-on.axr-paper[data-axr-font="libertinus"] .ltx_title_section,
+html.axr-on.axr-paper[data-axr-font="libertinus"] .ltx_title_bibliography,
+html.axr-on.axr-paper[data-axr-font="libertinus"] .ltx_title_appendix { font-weight: 400; font-size: 1.75em; }
+html.axr-on.axr-paper .ltx_title_subsection { font-size: 1.22em; font-weight: 650; margin: 1.8em 0 .6em; line-height: 1.3; }
+html.axr-on.axr-paper .ltx_title_subsubsection { font-size: 1.06em; font-weight: 650; margin: 1.5em 0 .5em; }
+html.axr-on.axr-paper .ltx_title_paragraph { font-size: 1em; font-weight: 650; display: inline; margin-right: .5em; }
+html.axr-on.axr-paper .ltx_title .ltx_tag { color: var(--axr-accent); margin-right: .45em; font-feature-settings: "lnum"; }
+html.axr-on.axr-paper .ltx_title_section .ltx_tag,
+html.axr-on.axr-paper .ltx_title_appendix .ltx_tag { display: block; font: 650 .42em/1.6 var(--axr-ui); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .3em; }
+html.axr-on.axr-paper .ltx_title_section .ltx_tag::before { content: "Section "; }
+html.axr-on.axr-paper section, html.axr-on.axr-paper .ltx_abstract { scroll-margin-top: 76px; }
+
+/* ---------- figures & tables ---------- */
+html.axr-on.axr-paper figure, html.axr-on.axr-paper .ltx_figure, html.axr-on.axr-paper .ltx_table {
+  margin: 2.1em 0; padding: 0; max-width: 100%; break-inside: avoid;
+}
+html.axr-on.axr-paper .ltx_figure img, html.axr-on.axr-paper img.ltx_graphics { max-width: 100%; height: auto; border-radius: 6px; }
+html.axr-on.axr-paper[data-axr-theme="dark"] img.ltx_graphics,
+html.axr-on.axr-paper[data-axr-theme="dark"] .ltx_figure svg { background: #f4f4f2; padding: 6px; border-radius: 8px; filter: brightness(.92); }
+html.axr-on.axr-paper[data-axr-theme="sepia"] img.ltx_graphics { mix-blend-mode: multiply; }
+html.axr-on.axr-paper .ltx_figure .ltx_figure_panel { display: inline-block; }
+html.axr-on.axr-paper figcaption, html.axr-on.axr-paper .ltx_caption {
+  font: 400 14px/1.55 var(--axr-ui); color: var(--axr-muted); margin-top: .9em; text-align: left;
+  max-width: 62ch; margin-left: auto; margin-right: auto;
+}
+html.axr-on.axr-paper .ltx_caption * { font-family: var(--axr-ui); }
+html.axr-on.axr-paper .ltx_caption math, html.axr-on.axr-paper .ltx_caption math * { font-family: 'Libertinus Math', math; }
+html.axr-on.axr-paper .ltx_caption .ltx_tag { font-weight: 700; color: var(--axr-fg); margin-right: .35em; }
+html.axr-on.axr-paper .ltx_table .ltx_caption { margin: 0 auto .9em; }
+
+html.axr-on.axr-paper table.ltx_tabular {
+  font-size: .88em; line-height: 1.4; font-variant-numeric: tabular-nums lining-nums; border-collapse: collapse; margin-left: auto; margin-right: auto;
+}
+html.axr-on.axr-paper .ltx_figure, html.axr-on.axr-paper .ltx_table, html.axr-on.axr-paper .ltx_inline-block { overflow-x: auto; }
+html.axr-on.axr-paper .ltx_td, html.axr-on.axr-paper .ltx_th { padding: .32em .7em; }
+html.axr-on.axr-paper .ltx_th, html.axr-on.axr-paper thead .ltx_td { font-weight: 650; }
+html.axr-on.axr-paper [class*="ltx_border_"] { border-color: color-mix(in srgb, var(--axr-fg) 55%, transparent); }
+
+/* ---------- math ---------- */
+html.axr-on.axr-paper table.ltx_equation, html.axr-on.axr-paper table.ltx_equationgroup, html.axr-on.axr-paper .ltx_eqn_table {
+  display: block; width: 100%; overflow-x: auto; overflow-y: hidden; margin: 1em 0; padding: 2px 0; scrollbar-width: thin;
+}
+html.axr-on.axr-paper table.ltx_equation > tbody, html.axr-on.axr-paper table.ltx_equationgroup > tbody { display: table; width: 100%; }
+html.axr-on.axr-paper .ltx_eqn_cell { padding: 0; }
+html.axr-on.axr-paper .ltx_eqn_eqno, html.axr-on.axr-paper .ltx_eqn_eqno .ltx_tag { color: var(--axr-muted); font-feature-settings: "lnum"; }
+
+/* ---------- theorems, lists, code ---------- */
+html.axr-on.axr-paper .ltx_theorem {
+  margin: 1.4em 0; padding: .9em 1.2em; border-left: 3px solid var(--axr-accent); background: color-mix(in srgb, var(--axr-accent) 5%, transparent);
+  border-radius: 0 10px 10px 0;
+}
+html.axr-on.axr-paper .ltx_theorem .ltx_title_theorem { font-size: 1em; font-weight: 700; margin: 0 0 .4em; }
+html.axr-on.axr-paper .ltx_proof { margin: 1em 0; }
+html.axr-on.axr-paper .ltx_itemize, html.axr-on.axr-paper .ltx_enumerate { padding-left: 1.4em; margin: .4em 0 1em; }
+html.axr-on.axr-paper .ltx_item { margin: .3em 0; }
+html.axr-on.axr-paper .ltx_item .ltx_tag { color: var(--axr-accent); }
+html.axr-on.axr-paper .ltx_listing, html.axr-on.axr-paper pre {
+  background: var(--axr-code); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: .82em; line-height: 1.55; margin: 1.2em 0;
+}
+html.axr-on.axr-paper .ltx_listing * { font-family: var(--axr-mono); }
+html.axr-on.axr-paper .ltx_ERROR { color: #c2410c; font-family: var(--axr-mono); font-size: .8em; }
+
+/* ---------- footnotes (shown on hover by arXiv's CSS) ---------- */
+html.axr-on.axr-paper .ltx_note_mark { color: var(--axr-accent); font-weight: 600; }
+html.axr-on.axr-paper .ltx_note_outer {
+  background: var(--axr-elev); color: var(--axr-fg); border: 1px solid var(--axr-border); border-radius: 12px;
+  box-shadow: var(--axr-shadow); font: 400 14px/1.5 var(--axr-ui); padding: 12px 14px; max-width: min(420px, 80vw);
+}
+html.axr-on.axr-paper .ltx_note_outer * { font-family: var(--axr-ui); }
+
+/* ---------- bibliography ---------- */
+html.axr-on.axr-paper .ltx_bibliography { margin-top: 3em; }
+html.axr-on.axr-paper .ltx_biblist { display: block; list-style: none; padding: 0; margin: 0; font-size: .9em; line-height: 1.5; }
+html.axr-on.axr-paper[data-axr-cols="2"] .ltx_biblist { column-count: 2; column-gap: 2.6em; }
+html.axr-on.axr-paper .ltx_bibitem {
+  display: block; position: relative; padding: .55em .7em .55em 3.2em; margin: 0 -.7em; border-radius: 10px; break-inside: avoid;
+  transition: background .3s;
+}
+html.axr-on.axr-paper .ltx_bibitem:hover { background: var(--axr-surface); }
+html.axr-on.axr-paper .ltx_bibitem:hover > * { background: none; }
+html.axr-on.axr-paper .ltx_tag_bibitem {
+  position: absolute; left: .6em; top: .62em; width: 2.3em; text-align: right;
+  font: 600 12px/1.6 var(--axr-ui); color: var(--axr-muted); font-variant-numeric: tabular-nums;
+}
+html.axr-on.axr-paper .ltx_bibblock { display: inline; }
+html.axr-on.axr-paper .ltx_bibblock + .ltx_bibblock::before { content: " "; }
+html.axr-on.axr-paper .ltx_bibblock:nth-of-type(3) { font-weight: 600; }
+html.axr-on.axr-paper .axr-bibchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+html.axr-on.axr-paper .axr-bibchips a {
+  font: 600 11.5px/1 var(--axr-ui); padding: 4px 8px; border-radius: 6px; color: var(--axr-accent);
+  background: color-mix(in srgb, var(--axr-accent) 9%, transparent);
+}
+html.axr-on.axr-paper .axr-bibchips a:hover { background: color-mix(in srgb, var(--axr-accent) 18%, transparent); text-decoration: none; }
+@keyframes axr-flash { 0%, 40% { background: color-mix(in srgb, var(--axr-accent) 18%, transparent); } 100% { background: transparent; } }
+html.axr-on.axr-paper .ltx_bibitem.axr-flash { animation: axr-flash 1.8s ease-out; }
+
+/* ---------- two-column groups ---------- */
+html.axr-on.axr-paper .axr-colgroup { column-count: 2; column-gap: 2.6em; column-rule: 1px solid var(--axr-border); margin: 0 0 1em; }
+html.axr-on.axr-paper .axr-colgroup .ltx_para { break-inside: auto; }
+html.axr-on.axr-paper .axr-colgroup table.ltx_equation, html.axr-on.axr-paper .axr-colgroup .ltx_figure { break-inside: avoid; }
+@media (max-width: 980px) { html.axr-on.axr-paper .axr-colgroup { column-count: 1; } }
+
+/* arXiv's "back to reference" helper buttons */
+html.axr-on.axr-paper .back-to-reference-btn {
+  font: 600 12px var(--axr-ui); background: var(--axr-elev); color: var(--axr-accent); border: 1px solid var(--axr-border); border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  html.axr-on.axr-paper .ltx_page_main { padding: 84px 18px 80px; }
+  html.axr-on.axr-paper .ltx_abstract { padding: 20px; }
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" class="axr-on axr-viewer">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>arXiv Reader</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="../content/base.css">
+  <link rel="stylesheet" href="../lib/pdfjs/pdf_viewer.css">
+  <link rel="stylesheet" href="viewer.css">
+  <script src="../common/settings.js"></script>
+  <script src="../common/refs.js"></script>
+  <script src="../common/ui.js"></script>
+  <script type="module" src="viewer.js"></script>
+</head>
+<body>
+  <aside id="sidebar" class="closed" aria-label="Outline">
+    <div class="side-head">Outline</div>
+    <div id="outline"><div class="side-empty">Loading…</div></div>
+  </aside>
+
+  <div id="findbar" hidden>
+    <input id="findInput" type="search" placeholder="Find in document" autocomplete="off" spellcheck="false">
+    <span id="findCount"></span>
+    <button type="button" id="findPrev" title="Previous match (Shift+Enter)"></button>
+    <button type="button" id="findNext" title="Next match (Enter)"></button>
+    <button type="button" id="findClose" title="Close (Esc)"></button>
+  </div>
+
+  <div id="viewerContainer" tabindex="0">
+    <div id="viewer" class="pdfViewer"></div>
+  </div>
+
+  <div id="loading">
+    <div class="load-card">
+      <div class="load-title">Opening paper…</div>
+      <div class="load-sub" id="loadSub"></div>
+      <div class="load-bar"><i id="loadBar"></i></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+/* Theme tokens shared by every restyled arXiv page. Active only with html.axr-on. */
+html.axr-on {
+  --axr-ui: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --axr-mono: 'JetBrains Mono', 'Libertinus Mono', ui-monospace, Consolas, monospace;
+  --axr-font: 'Libertinus Serif', Georgia, serif;
+  --axr-size: 19.76px;
+  --axr-lh: 1.65;
+  --axr-measure: 740px;
+  --axr-accent: #b4232a;
+}
+html.axr-on,
+html.axr-on[data-axr-theme="light"] {
+  --axr-bg: #fdfcfa;
+  --axr-fg: #1d1e22;
+  --axr-muted: #686c75;
+  --axr-faint: #9a9ea6;
+  --axr-surface: #f3f1ec;
+  --axr-border: #e5e1d9;
+  --axr-elev: #ffffff;
+  --axr-code: #f3f1ec;
+  --axr-mark: #fff2a8;
+  --axr-shadow: 0 14px 36px rgba(28, 26, 22, .13), 0 2px 6px rgba(28, 26, 22, .06);
+  color-scheme: light;
+}
+html.axr-on[data-axr-theme="sepia"] {
+  --axr-bg: #f6eedc;
+  --axr-fg: #3a2f23;
+  --axr-muted: #7b6a54;
+  --axr-faint: #a6957c;
+  --axr-surface: #ede2c9;
+  --axr-border: #dccdaa;
+  --axr-elev: #fbf5e8;
+  --axr-code: #ece0c4;
+  --axr-mark: #f2d98a;
+  --axr-shadow: 0 14px 36px rgba(70, 50, 20, .16), 0 2px 6px rgba(70, 50, 20, .08);
+  color-scheme: light;
+}
+html.axr-on[data-axr-theme="dark"] {
+  --axr-bg: #131418;
+  --axr-fg: #e4e4e8;
+  --axr-muted: #9ea2ad;
+  --axr-faint: #6c707b;
+  --axr-surface: #1d1f25;
+  --axr-border: #2b2e37;
+  --axr-elev: #1b1d23;
+  --axr-code: #1d1f25;
+  --axr-mark: #5a4a12;
+  --axr-shadow: 0 16px 40px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .3);
+  color-scheme: dark;
+}
+
+/* Avoid a flash of the original page while we build the reader view. */
+html.axr-pending body { visibility: hidden !important; }
+
+html.axr-on, html.axr-on body {
+  background: var(--axr-bg) !important;
+  color: var(--axr-fg) !important;
+}
+html.axr-on ::selection { background: color-mix(in srgb, var(--axr-accent) 26%, transparent); }
+html.axr-on { scroll-padding-top: 76px; }
+
+.axr-host { display: contents; }
+
+/* MathML everywhere uses Libertinus Math so formulas match the text. */
+html.axr-on math { font-family: 'Libertinus Math', 'STIX Two Math', 'Cambria Math', math; }
