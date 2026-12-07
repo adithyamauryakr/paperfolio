@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "name": "arXiv Reader",
   "version": "1.0.0",
-  "description": "A modern reading view for arXiv: restyled abstract pages and HTML papers, a themed PDF viewer, and reference pop-ups with direct links.",
+  "description": "A modern reading view for arXiv: restyled abstracts and HTML papers, a themed PDF viewer, and reference pop-ups with direct links.",
+  "homepage_url": "https://github.com/adithyamauryakr/arxviv-reader",
   "minimum_chrome_version": "140",
   "icons": {
     "16": "icons/icon16.png",

@@ -4,10 +4,6 @@
   "private": true,
   "description": "Chrome/Edge extension: a modern reading view for arXiv abstract pages, HTML papers and PDFs.",
   "type": "module",
-  "scripts": {
-    "vendor": "node tools/vendor.mjs",
-    "icons": "node tools/icons.mjs"
-  },
   "license": "MIT",
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -18,5 +14,10 @@
   },
   "devDependencies": {
     "puppeteer": "^26.0.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adithyamauryakr/arxviv-reader.git"
+  },
+  "homepage": "https://github.com/adithyamauryakr/arxviv-reader"
 }

@@ -19,14 +19,19 @@ A Chrome / Edge extension that gives arXiv a modern, blog-style reading view.
 
 Equations always use **Libertinus Math**, so formulas match the text. All fonts are bundled (SIL Open Font License), nothing is loaded from the web.
 
-## Install (Chrome or Edge)
+## Install
 
-1. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
-2. Turn on **Developer mode**.
-3. Click **Load unpacked** and select the `D:\arxiv-reader\extension` folder.
-4. Pin the extension (puzzle-piece icon → pin) to reach the settings quickly.
+**From the store** (recommended): *Chrome Web Store / Edge Add-ons link coming soon.*
 
-After editing any file, press the reload ↻ button on the extension card and refresh the arXiv tab.
+**From a release zip:**
+
+1. Download `arxiv-reader-vX.Y.Z.zip` from the [latest release](https://github.com/adithyamauryakr/arxviv-reader/releases/latest) and unzip it.
+2. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and turn on **Developer mode**.
+3. Click **Load unpacked** and select the unzipped folder.
+
+**From source:** clone this repository and choose **Load unpacked** → the `extension/` folder. After editing a file, press the reload ↻ button on the extension card and refresh the arXiv tab.
+
+Requires Chrome or Edge 140 or newer.
 
 ## Settings
 
@@ -60,37 +65,36 @@ Lookups are cached in the extension’s local storage. Without an API key Semant
 ## Project layout
 
 ```
-extension/            ← load this folder in the browser
+extension/            ← the extension itself (load this folder in the browser)
   manifest.json
   background.js       service worker: PDF redirect, metadata lookups + cache
   common/             settings model, reference matching, shared UI (shadow DOM)
   content/            abstract-page + HTML-paper scripts and styles, fonts.css
   viewer/             PDF viewer (PDF.js)
   popup/              toolbar popup
-  fonts/  lib/pdfjs/  bundled third-party assets (generated)
-tools/
-  vendor.mjs          copies PDF.js + fonts into extension/ (npm run vendor)
-  icons.mjs           renders the icons with headless Chrome (npm run icons)
-  test.mjs            end-to-end screenshots with Chrome for Testing
-  panel-shot.mjs, pdf-debug.mjs, inspect.mjs   debugging helpers
+  fonts/  lib/pdfjs/  bundled third-party assets
 ```
 
-### Rebuilding the bundled assets
+There is no build step: the files in `extension/` are shipped as they are.
 
-```
-npm install
-npm run vendor   # PDF.js, Libertinus (downloaded from its GitHub release), CMU, EB Garamond, Inter, JetBrains Mono
-npm run icons
-```
+## Releasing
 
-### Testing
+1. Bump `"version"` in `extension/manifest.json`.
+2. Commit, then tag and push: `git tag v1.0.1 && git push origin v1.0.1`.
+3. GitHub Actions builds `arxiv-reader-v1.0.1.zip` and attaches it to a new GitHub Release. Upload that zip to the Chrome Web Store / Edge Add-ons dashboards.
 
-```
-set PUPPETEER_CACHE_DIR=D:\arxiv-reader\.cache\puppeteer
-node tools/test.mjs test-shots --theme=dark --cols=2 --font=cmu
-node tools/test.mjs test-shots --only=pdf --pdf=2203.02155
-```
+## Contributing
+
+Bug reports and pull requests are welcome. Please open an [issue](https://github.com/adithyamauryakr/arxviv-reader/issues) and include the arXiv URL where the problem happens.
+
+## Privacy
+
+No analytics or tracking. Settings and a metadata cache are stored in your browser only. See [PRIVACY.md](PRIVACY.md).
 
 ## Licences
 
-Extension code: MIT. PDF.js: Apache-2.0. Libertinus, Computer Modern Unicode, EB Garamond, Inter, JetBrains Mono: SIL Open Font License 1.1 (licence files in `extension/fonts/`).
+Extension code: [MIT](LICENSE). PDF.js: Apache-2.0. Libertinus, Computer Modern Unicode, EB Garamond, Inter, JetBrains Mono: SIL Open Font License 1.1 (licence files in `extension/fonts/`).
+
+---
+
+*arXiv Reader is an independent project and is not affiliated with or endorsed by arXiv or Cornell University. arXiv is a trademark of Cornell University.*

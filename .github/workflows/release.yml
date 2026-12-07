@@ -1,0 +1,35 @@
+name: Release
+
+# Push a tag like v1.0.1 (matching "version" in extension/manifest.json)
+# to build the store-ready zip and attach it to a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches manifest version
+        run: |
+          v=$(jq -r .version extension/manifest.json)
+          if [ "v$v" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match manifest version $v" >&2
+            exit 1
+          fi
+
+      - name: Build zip
+        run: |
+          mkdir -p dist
+          cd extension && zip -r -X "../dist/arxiv-reader-${GITHUB_REF_NAME}.zip" . -x '.*'
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
