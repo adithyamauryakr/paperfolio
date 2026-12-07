@@ -1,11 +1,24 @@
 # arXiv Reader
 
+![arXiv Reader: a calm, modern reading view for arXiv papers](docs/images/banner.png)
+
 A Chrome / Edge extension that gives arXiv a modern, blog-style reading view.
 
 - **Abstract pages** (`arxiv.org/abs/…`) are rebuilt as a clean article: large serif title, author line, one-click *Read HTML / PDF / Copy BibTeX*, metadata card, version history, and a searchable **references list** with direct arXiv / PDF / DOI links.
 - **HTML papers** (`arxiv.org/html/…`, ar5iv) get reader typography, a sticky **contents sidebar** with scroll-spy, a reading-progress bar, optional **two-column** flow, nicer figures, tables, theorems and footnotes, and quick links under every bibliography entry.
 - **PDFs** (`arxiv.org/pdf/…`) open in a built-in **PDF.js viewer** with light / sepia / dark page themes, single or two-page layout, outline sidebar, search, download, and it remembers where you stopped reading.
 - **Reference pop-ups everywhere:** hover a citation (`[12]`, `Smith et al., 2020`) in an HTML paper *or* a PDF to see the cited paper’s title, authors, venue, citation count and abstract, with buttons for **arXiv, PDF, HTML, DOI, Semantic Scholar, Google Scholar, copy BibTeX** and *jump to entry*.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Restyled abstract page](docs/images/1-abstract.png) | ![Reference pop-up on an HTML paper](docs/images/2-html-references.png) |
+| **Abstract pages** with one-click HTML, PDF and BibTeX | **Reference pop-ups** with title, abstract and direct links |
+| ![PDF viewer in sepia with outline sidebar](docs/images/3-pdf-viewer.png) | ![Reading settings in dark mode](docs/images/4-settings.png) |
+| **PDF viewer** with themes, outline and search | **Settings**: theme, typeface, size, spacing, width, accent |
+| ![Two-column layout in sepia with EB Garamond](docs/images/5-two-columns.png) | |
+| **Two-column** reading with book typefaces | |
 
 ## Typefaces
 
@@ -73,9 +86,23 @@ extension/            ← the extension itself (load this folder in the browser)
   viewer/             PDF viewer (PDF.js)
   popup/              toolbar popup
   fonts/  lib/pdfjs/  bundled third-party assets
+tools/
+  screenshots.mjs     renders README + store screenshots with the real extension
+  promo.mjs, promo.html   renders the store promo tile and marquee
+docs/images/          README images
+store/                Chrome Web Store / Edge Add-ons assets (1280×800 screenshots, promo tiles)
 ```
 
 There is no build step: the files in `extension/` are shipped as they are.
+
+### Regenerating the screenshots
+
+```
+npm install
+$env:PUPPETEER_CACHE_DIR = ".cache/puppeteer"   # PowerShell; use `export` in bash
+node tools/screenshots.mjs        # or --only=abstract, --headful
+node tools/promo.mjs
+```
 
 ## Releasing
 

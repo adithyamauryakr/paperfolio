@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>arXiv Reader promo</title>
+<link rel="stylesheet" href="../extension/fonts/fonts.css">
+<style>
+  /* Rendered by tools/promo.mjs at 440x280 (small tile) and 1400x560 (marquee).
+     All sizes are in units of --u so one layout serves both. */
+  :root { --u: 1px; }
+  html, body { margin: 0; }
+  body {
+    width: calc(440 * var(--u)); height: calc(280 * var(--u));
+    overflow: hidden; position: relative;
+    background:
+      radial-gradient(120% 140% at 0% 0%, #c8323a 0%, #a51f27 45%, #7d151c 100%);
+    font-family: 'Inter Variable', system-ui, sans-serif; color: #fff;
+  }
+  .text { position: absolute; left: calc(26 * var(--u)); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; width: calc(205 * var(--u)); z-index: 2; }
+  .logo { display: flex; align-items: center; gap: calc(9 * var(--u)); }
+  .logo img { width: calc(34 * var(--u)); height: calc(34 * var(--u)); border-radius: calc(8 * var(--u)); box-shadow: 0 0 0 calc(1.5 * var(--u)) rgba(255,255,255,.35); }
+  h1 { margin: 0; font-family: 'Libertinus Serif Display', 'Libertinus Serif', serif; font-weight: 400; font-size: calc(31 * var(--u)); letter-spacing: -.01em; line-height: 1; }
+  p { margin: calc(14 * var(--u)) 0 0; font-family: 'Libertinus Serif', serif; font-size: calc(17.5 * var(--u)); line-height: 1.28; color: rgba(255,255,255,.92); }
+  ul { margin: calc(14 * var(--u)) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: calc(5 * var(--u)); }
+  li { font-size: calc(9.5 * var(--u)); font-weight: 600; letter-spacing: .02em; padding: calc(3.5 * var(--u)) calc(7 * var(--u)); border-radius: 99px; background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+  .shot { position: absolute; left: calc(248 * var(--u)); top: calc(34 * var(--u)); width: calc(300 * var(--u)); border-radius: calc(8 * var(--u)); overflow: hidden;
+    box-shadow: 0 calc(14 * var(--u)) calc(40 * var(--u)) rgba(40,0,4,.45), 0 0 0 1px rgba(255,255,255,.18); }
+  .shot img { display: block; width: 100%; }
+  .shot.b { left: calc(290 * var(--u)); top: calc(150 * var(--u)); width: calc(260 * var(--u)); }
+</style>
+</head>
+<body>
+  <div class="text">
+    <div class="logo"><img src="../extension/icons/icon128.png" alt=""><h1>arXiv Reader</h1></div>
+    <p>A calm, modern reading view for arXiv papers.</p>
+    <ul><li>Reader typography</li><li>Themed PDF viewer</li><li>Reference pop-ups</li></ul>
+  </div>
+  <div class="shot a"><img src="../docs/images/1-abstract.png" alt=""></div>
+  <div class="shot b"><img src="../docs/images/4-settings.png" alt=""></div>
+  <script>
+    const size = new URLSearchParams(location.search).get("size");
+    if (size === "marquee") {
+      // Marquee: same layout at 2x, with the screenshots repositioned for the wider canvas.
+      document.documentElement.style.setProperty("--u", "2px");
+      document.body.style.width = "1400px";
+      document.body.style.height = "560px";
+      document.querySelector(".text").style.left = "80px";
+      document.querySelector(".shot.a").style.left = "620px";
+      document.querySelector(".shot.a").style.top = "60px";
+      document.querySelector(".shot.a").style.width = "560px";
+      document.querySelector(".shot.b").style.left = "860px";
+      document.querySelector(".shot.b").style.top = "250px";
+      document.querySelector(".shot.b").style.width = "500px";
+    }
+  </script>
+</body>
+</html>
