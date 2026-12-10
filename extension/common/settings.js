@@ -15,6 +15,9 @@
     hoverCards: true,       // reference pop-ups
     showToc: true,          // contents sidebar on HTML papers
     pdfViewer: true,        // open arxiv.org/pdf/* in the built-in reader
+    journals: true,         // offer the reader on journal / preprint article pages
+    autoOpen: false,        // open the reader automatically on those pages
+    sites: {},              // per-site override of autoOpen: { "www.nature.com": true }
     s2ApiKey: ""            // optional Semantic Scholar API key
   });
 
@@ -90,6 +93,12 @@
 
   const darkQuery = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
   AXR.resolveTheme = (s) => (s.theme === "auto" ? (darkQuery?.matches ? "dark" : "light") : s.theme);
+
+  // Should the journal reader open by itself on this host?
+  AXR.autoOpenFor = (s, host) => {
+    const v = s.sites?.[host];
+    return typeof v === "boolean" ? v : !!s.autoOpen;
+  };
 
   // Writes data-attributes + CSS variables on the root element. All page styles key off these.
   AXR.applySettings = (s, root = document.documentElement) => {

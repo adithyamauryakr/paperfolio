@@ -108,6 +108,45 @@ const scenes = {
     const p = await open("https://arxiv.org/html/2203.02155", { ...base, theme: "sepia", font: "garamond", columns: 2, width: 560, fontSize: 17, accent: "crimson", showToc: false });
     await scrollTo(p, "#S1, section.ltx_section");
     await save(p, "5-two-columns");
+  },
+  "6-journal-reader": async () => {
+    const p = await open("https://www.nature.com/articles/s41586-021-03819-2", { ...base, theme: "light", font: "libertinus", columns: 1, accent: "teal", width: 680, fontSize: 18, journals: true });
+    // The cookie banner is a modal dialog; close it, then open the reader from the pill.
+    for (let i = 0; i < 30 && !(await p.$("#axr-pill-host")); i++) await sleep(500);
+    await p.evaluate(() => {
+      for (const d of document.querySelectorAll("dialog[open]")) if (d.matches(":modal")) d.close();
+      document.querySelector("#axr-pill-host").shadowRoot.querySelector('[data-act="open"]').click();
+    });
+    await sleep(3000);
+    // Hover a group of citations ("18,19") and expand the second entry.
+    await p.evaluate(() => {
+      const r = document.querySelector("#axr-reader").shadowRoot;
+      const a = [...r.querySelectorAll(".body .axr-cite")].find((c) => /^,/.test(c.nextSibling?.textContent || c.parentElement.nextSibling?.textContent || ""));
+      window.scrollTo(0, a.getBoundingClientRect().top + scrollY - 250);
+    });
+    await sleep(900);
+    await p.evaluate(() => scrollBy(0, -40));
+    await sleep(900);
+    const box = await p.evaluate(() => {
+      const r = document.querySelector("#axr-reader").shadowRoot;
+      const a = [...r.querySelectorAll(".body .axr-cite")].find((c) => { const b = c.getBoundingClientRect(); return b.top > 150 && /^,/.test(c.nextSibling?.textContent || c.parentElement.nextSibling?.textContent || ""); });
+      const b = a.getBoundingClientRect();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    });
+    await p.mouse.move(box.x, box.y, { steps: 4 });
+    for (let i = 0; i < 30; i++) {
+      const ready = await p.evaluate(() => [...(document.querySelector("#axr-card-host")?.shadowRoot?.querySelectorAll(".c-rsub") || [])].length >= 2);
+      if (ready) break;
+      await sleep(500);
+    }
+    const row = await p.evaluate(() => {
+      const rows = document.querySelector("#axr-card-host").shadowRoot.querySelectorAll(".c-row");
+      const b = rows[rows.length - 1].getBoundingClientRect();
+      return { x: b.x + 80, y: b.y + b.height / 2 };
+    });
+    await p.mouse.move(row.x, row.y, { steps: 8 });
+    await sleep(2500);
+    await save(p, "6-journal-reader");
   }
 };
 

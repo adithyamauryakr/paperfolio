@@ -24,7 +24,7 @@
   try {
     if (!build()) html.classList.remove("axr-on", "axr-abs");
   } catch (e) {
-    console.error("[arXiv Reader]", e);
+    console.error("[PaperFolio]", e);
     html.classList.remove("axr-on", "axr-abs");
   }
   html.classList.remove("axr-pending");

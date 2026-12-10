@@ -1,0 +1,16 @@
+/* Journal reader, page level: hide the publisher's page while the reader (a shadow root in
+   <axr-reader>) is open. Everything is keyed off html.axr-journal, so closing the reader
+   restores the page exactly. */
+html.axr-journal {
+  overflow: auto !important; overflow-x: hidden !important; height: auto !important; min-height: 100% !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; transform: none !important; filter: none !important;
+  scroll-padding-top: 76px;
+}
+html.axr-journal > body { display: none !important; }
+html:not(.axr-journal) > axr-reader { display: none !important; }
+html.axr-journal > axr-reader {
+  display: block !important; position: static !important; margin: 0 !important; padding: 0 !important;
+  width: auto !important; max-width: none !important; float: none !important; visibility: visible !important; opacity: 1 !important;
+}
+/* Publisher widgets mounted outside <body> (chat bubbles, cookie bars) stay out of the way. */
+html.axr-journal > :not(head, body, axr-reader, .axr-host, link, style, script) { display: none !important; }

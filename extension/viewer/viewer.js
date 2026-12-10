@@ -1,4 +1,4 @@
-// arXiv Reader – PDF viewer built on PDF.js.
+// PaperFolio – PDF viewer built on PDF.js.
 import * as pdfjsLib from "../lib/pdfjs/pdf.min.mjs";
 
 globalThis.pdfjsLib = pdfjsLib; // pdf_viewer.mjs reads the API from here
@@ -11,6 +11,12 @@ const params = new URLSearchParams(location.search);
 const fileUrl = params.get("file") || "";
 const arxivId = AXR.arxivIdFromUrl(fileUrl);
 const baseId = arxivId ? AXR.stripVersion(arxivId) : null;
+// Journal PDFs (opened from the journal reader) carry the article's DOI, title and page.
+const doi = !arxivId ? params.get("doi") || null : null;
+const givenTitle = params.get("title") || "";
+let backUrl = null;
+try { const b = new URL(params.get("back") || ""); if (/^https?:$/.test(b.protocol)) backUrl = b.href; } catch {}
+const paperKey = baseId || (doi ? doi.toLowerCase() : null);
 const $ = (s) => document.querySelector(s);
 
 let settings = await AXR.loadSettings();
@@ -20,8 +26,11 @@ AXR.watchSystemTheme(() => settings);
 // ---------------- toolbar ----------------
 const I = AXR.icons;
 const ZOOMS = [["auto", "Automatic"], ["page-width", "Page width"], ["page-fit", "Whole page"], ["0.75", "75%"], ["1", "100%"], ["1.25", "125%"], ["1.5", "150%"], ["2", "200%"], ["3", "300%"]];
+let host = "";
+try { host = new URL(backUrl || fileUrl).hostname.replace(/^www\./, ""); } catch {}
 const bar = AXR.createTopbar({
-  title: arxivId ? `arXiv:${arxivId}` : "PDF",
+  title: arxivId ? `arXiv:${arxivId}` : givenTitle || "PDF",
+  ...(arxivId ? {} : { brand: { mark: "Pf", label: "PaperFolio", href: backUrl || fileUrl, title: backUrl ? "Back to the article" : "PDF" } }),
   left: [{ id: "sidebar", icon: I.sidebar, title: "Outline" }],
   middle: `
     <div class="pager">
@@ -42,6 +51,7 @@ const bar = AXR.createTopbar({
       { icon: I.back, label: "Abstract", href: `https://arxiv.org/abs/${arxivId}` },
       { icon: I.html, label: "HTML", href: `https://arxiv.org/html/${arxivId}` }
     ] : []),
+    ...(!arxivId && backUrl ? [{ icon: I.back, label: "Article", href: backUrl, title: host ? `Back to the article on ${host}` : "Back to the article" }] : []),
     { id: "download", icon: I.download, title: "Download PDF" },
     { id: "native", icon: I.ext, title: "Open in the browser’s own PDF viewer" }
   ]
@@ -69,7 +79,7 @@ linkService.setViewer(pdfViewer);
 
 const loading = $("#loading");
 const loadSub = $("#loadSub");
-loadSub.textContent = arxivId ? `arXiv:${arxivId}` : fileUrl;
+loadSub.textContent = arxivId ? `arXiv:${arxivId}` : givenTitle || fileUrl;
 
 if (!fileUrl) fail("No PDF address was given.");
 
@@ -83,6 +93,8 @@ try {
     wasmUrl: asset("wasm/"),
     iccUrl: asset("iccs/"),
     isEvalSupported: false,
+    // Journal PDFs may need the reader's institutional / session cookies.
+    withCredentials: !arxivId,
     enableXfa: false
   });
   task.onProgress = ({ loaded, total }) => {
@@ -106,7 +118,7 @@ pdfViewer.setDocument(pdfDocument);
 linkService.setDocument(pdfDocument, null);
 B("count").textContent = `of ${pdfDocument.numPages}`;
 
-const POS_KEY = baseId ? `pos:${baseId}` : null;
+const POS_KEY = paperKey ? `pos:${paperKey}` : null;
 eventBus.on("pagesinit", async () => {
   applyLayout(false);
   pdfViewer.currentScaleValue = settings.columns === 2 ? "page-fit" : "page-width";
@@ -139,9 +151,10 @@ eventBus.on("scalechanging", ({ scale, presetValue }) => {
 (async () => {
   let title = "";
   try { title = (await pdfDocument.getMetadata())?.info?.Title || ""; } catch {}
+  if (givenTitle) title = givenTitle;
   if (!title || title.length < 6 || /^(untitled|microsoft word|arxiv)/i.test(title)) {
-    if (baseId) {
-      const r = await AXR.ask({ type: "resolve", arxivId: baseId });
+    if (baseId || doi) {
+      const r = await AXR.ask({ type: "resolve", arxivId: baseId, doi });
       title = (r.ok && r.value?.title) || title;
     }
   }
@@ -149,6 +162,7 @@ eventBus.on("scalechanging", ({ scale, presetValue }) => {
     bar.setTitle(title);
     document.title = `${title}${arxivId ? ` · arXiv:${arxivId}` : ""}`;
   } else if (arxivId) document.title = `arXiv:${arxivId}`;
+  else if (host) document.title = `PDF · ${host}`;
 })();
 
 // ---------------- controls ----------------
@@ -191,7 +205,7 @@ B("download").onclick = async () => {
   const url = URL.createObjectURL(new Blob([data], { type: "application/pdf" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${(arxivId || "paper").replace(/\//g, "_")}.pdf`;
+  a.download = `${(arxivId || doi || "paper").replace(/[\/:]/g, "_")}.pdf`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
@@ -292,8 +306,8 @@ container.addEventListener("wheel", (e) => {
 let refsP = null;
 const refsList = () => {
   if (!refsP) {
-    refsP = baseId ? AXR.ask({ type: "paperRefs", arxivId: baseId }).then((r) => (r.ok ? r.value || [] : null)) : Promise.resolve(null);
-    refsP.then((v) => { if (v == null && baseId) setTimeout(() => (refsP = null), 15000); });
+    refsP = paperKey ? AXR.ask({ type: "paperRefs", arxivId: baseId, doi }).then((r) => (r.ok ? r.value || [] : null)) : Promise.resolve(null);
+    refsP.then((v) => { if (v == null && paperKey) setTimeout(() => (refsP = null), 15000); });
   }
   return refsP;
 };
@@ -426,43 +440,79 @@ async function linkInfo(a) {
 }
 
 const infoMemo = new Map();
+// What one citation link points at (memoised per destination), or null if it isn't a reference.
+function refInfoFor(a) {
+  const href = a.getAttribute("href");
+  if (!infoMemo.has(href)) {
+    infoMemo.set(href, (async () => {
+      const li = await linkInfo(a).catch(() => null);
+      if (!li) return null;
+      const ids = AXR.extractIds(li.text, []);
+      const title = AXR.guessTitle(li.text);
+      ids.title = title;
+      let known = null;
+      if (!li.isCite) {
+        // Not a hyperref citation anchor: only show a card if it matches a known reference.
+        const list = await AXR.withTimeout(refsList(), 2500);
+        known = list ? AXR.matchInList(li.text, list, ids) : null;
+        if (!known) return null;
+        // A Crossref entry only gives the DOI: let the lookup fetch the full record.
+        if (known.partial) { if (known.doi && !ids.doi) ids.doi = known.doi; known = null; }
+      }
+      const m = /^\s*(?:\[([^\]]{1,8})\]|(\d{1,3})[.)]\s)/.exec(li.text);
+      return { href, text: li.text, title, ids, known, dest: li.explicit, metaP: null, label: m ? m[1] || m[2] : "" };
+    })());
+  }
+  return infoMemo.get(href);
+}
+const cardInfo = (info) => ({
+  text: info.text, title: info.title, ids: info.ids, label: info.label,
+  meta: () => {
+    if (info.known) return info.known;
+    if (!info.metaP) {
+      info.metaP = AXR.lookupRef({ text: info.text, ids: info.ids, title: info.title, refsList });
+      info.metaP.then((m) => { info.known = m || null; }, () => { info.metaP = null; });
+    }
+    return info.metaP;
+  },
+  onJump: () => linkService.goToDestination(info.dest)
+});
+// Links set side by side on one line ("[3, 7, 9]", "(Smith 2020; Jones 2021)"): a PDF has no markup
+// to say they belong together, so go by position — same line, separated by at most a short gap.
+function linkRun(a) {
+  const layer = a.closest(".annotationLayer");
+  const r0 = a.getBoundingClientRect();
+  if (!layer || !r0.height) return [a];
+  const mid = (r) => (r.top + r.bottom) / 2;
+  const line = [...layer.querySelectorAll("a[href*='#']")]
+    .map((el) => ({ el, r: el.getBoundingClientRect() }))
+    .filter((x) => x.r.width && Math.abs(mid(x.r) - mid(r0)) < r0.height * 0.45)
+    .sort((x, y) => x.r.left - y.r.left);
+  const k = line.findIndex((x) => x.el === a);
+  if (k < 0) return [a];
+  const gap = r0.height * 0.9;
+  let lo = k, hi = k;
+  while (lo > 0 && line[lo].r.left - line[lo - 1].r.right <= gap) lo--;
+  while (hi < line.length - 1 && line[hi + 1].r.left - line[hi].r.right <= gap) hi++;
+  return line.slice(lo, hi + 1).map((x) => x.el).slice(0, 40);
+}
 AXR.createRefCards({
   enabled: () => settings.hoverCards,
   isTrigger: (t) => t.closest?.(".annotationLayer a[href*='#']") || null,
   getInfo: async (a) => {
-    const href = a.getAttribute("href");
-    if (!infoMemo.has(href)) {
-      infoMemo.set(href, (async () => {
-        const li = await linkInfo(a).catch(() => null);
-        if (!li) return null;
-        const ids = AXR.extractIds(li.text, []);
-        const title = AXR.guessTitle(li.text);
-        ids.title = title;
-        let known = null;
-        if (!li.isCite) {
-          // Not a hyperref citation anchor: only show a card if it matches a known reference.
-          const list = await AXR.withTimeout(refsList(), 2500);
-          known = list ? AXR.matchInList(li.text, list, ids) : null;
-          if (!known) return null;
-        }
-        return { text: li.text, title, ids, known, dest: li.explicit, metaP: null };
-      })());
-    }
-    const info = await infoMemo.get(href);
-    if (!info) return null;
-    if (!info.known && !info.metaP) {
-      info.metaP = AXR.lookupRef({ text: info.text, ids: info.ids, title: info.title, refsList });
-      info.metaP.then((m) => { info.known = m || null; }, () => { info.metaP = null; });
-    }
-    return {
-      text: info.text, title: info.title, ids: info.ids,
-      meta: info.known || info.metaP,
-      onJump: () => linkService.goToDestination(info.dest)
-    };
+    const self = await refInfoFor(a);
+    if (!self) return null;
+    const run = linkRun(a);
+    const infos = run.length > 1 ? await Promise.all(run.map((el) => (el === a ? self : refInfoFor(el)))) : [self];
+    // Same entry linked twice ("Smith et al. (2020)") counts once; links that aren't references drop out.
+    const seen = new Set(), list = [];
+    for (const info of infos) if (info && !seen.has(info.text)) { seen.add(info.text); list.push(info); }
+    const focus = Math.max(0, list.indexOf(self));
+    return { group: list.map(cardInfo), focus };
   }
 });
 // Debug hook (used by tools/*.mjs)
 globalThis.__axr = { linkInfo, pageText, citeIndex, pdfDocument };
 
 // Warm up the reference list in the background so the first hover is fast.
-if (baseId) setTimeout(() => { if (settings.hoverCards) refsList(); }, 1500);
+if (paperKey) setTimeout(() => { if (settings.hoverCards) refsList(); }, 1500);

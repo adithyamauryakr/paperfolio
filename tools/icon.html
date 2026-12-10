@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PaperFolio icon</title>
+<link rel="stylesheet" href="../extension/fonts/fonts.css">
+<style>
+  /* Rendered by tools/icons.mjs at 16, 32, 48 and 128 px (?size=N). */
+  html, body { margin: 0; background: transparent; }
+  .tile {
+    --s: 128px;
+    width: var(--s); height: var(--s); border-radius: calc(var(--s) * .22);
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(120% 120% at 20% 10%, #cf3a42 0%, #b4232a 48%, #8e1820 100%);
+    box-shadow: inset 0 0 0 calc(var(--s) * .012) rgba(255,255,255,.14);
+  }
+  /* soft top sheen, like the old icon */
+  .tile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 45%); }
+  .mark {
+    position: relative; color: #fff; font-family: 'Libertinus Serif', serif; font-weight: 700;
+    font-size: calc(var(--s) * .56); line-height: 1; letter-spacing: -.045em; transform: translate(-2%, -3%);
+  }
+  .mark i { font-style: italic; font-weight: 700; margin-left: .01em; }
+  /* tiny sizes: a single bold P reads better than two letters */
+  .small .mark { font-size: calc(var(--s) * .74); transform: translate(0, -2%); }
+  .small .mark i { display: none; }
+</style>
+</head>
+<body>
+  <div class="tile"><span class="mark">P<i>f</i></span></div>
+  <script>
+    const n = +new URLSearchParams(location.search).get("size") || 128;
+    const tile = document.querySelector(".tile");
+    tile.style.setProperty("--s", n + "px");
+    if (n <= 16) tile.classList.add("small");
+  </script>
+</body>
+</html>

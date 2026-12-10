@@ -21,8 +21,10 @@
   AXR.lookupRef = async ({ text, ids = {}, title, refsList, wait = 1500 }) => {
     const list = refsList ? await AXR.withTimeout(refsList().catch(() => null), wait) : null;
     const m = list && AXR.matchInList(text, list, ids);
-    if (m) return m;
-    const r = await AXR.ask({ type: "resolve", arxivId: ids.arxivId, doi: ids.doi, title, text });
+    if (m && !m.partial) return m;
+    // A partial entry (Crossref reference list) only tells us the DOI: resolve that.
+    if (m?.doi && !ids.doi) ids = { ...ids, doi: m.doi };
+    const r = await AXR.ask({ type: "resolve", arxivId: ids.arxivId, doi: ids.doi, pmid: ids.pmid, title, text });
     if (!r.ok) throw new Error(r.error);
     if (r.value) return r.value;
     // The list may have arrived meanwhile.
@@ -68,11 +70,13 @@
     let best = null;
     let bestScore = 0;
     for (const m of list) {
-      if (!m || !m.title) continue;
-      let score;
+      if (!m || !(m.title || m.doi)) continue;
+      let score = 0;
       if (ids.arxivId && m.arxivId && stripVersion(ids.arxivId) === stripVersion(m.arxivId)) score = 1.1;
       else if (ids.doi && m.doi && ids.doi.toLowerCase() === m.doi.toLowerCase()) score = 1.1;
-      else score = AXR.titleScore(m.title, text);
+      else if (ids.pmid && m.pmid && String(ids.pmid) === String(m.pmid)) score = 1.1;
+      else if (m.title) score = AXR.titleScore(m.title, text);
+      else if (m.text) score = AXR.titleScore(m.text, text) * 0.95;
       if (score > bestScore) {
         bestScore = score;
         best = m;
@@ -96,15 +100,21 @@
     return n ? n[1] + (n[2] || "") : null;
   };
 
+  // Links that only point to search / index services: not worth showing as the paper's URL.
+  const INDEX_HOST = /(^|\.)(scholar\.google\.[a-z.]+|ncbi\.nlm\.nih\.gov|europepmc\.org|crossref\.org|webofscience\.com|webofknowledge\.com|scopus\.com|cas\.org|ads(abs)?\.harvard\.edu|ams\.org|zbmath\.org|semanticscholar\.org|worldcat\.org|openurl\.[a-z.]+|chemport\.cas\.org|doi\.org)$/i;
   AXR.extractIds = (text, hrefs = []) => {
-    const ids = { arxivId: null, doi: null, urls: [] };
+    const ids = { arxivId: null, doi: null, pmid: null, urls: [] };
     for (const h of hrefs) {
       if (!h || h.startsWith("#") || /^javascript:/i.test(h)) continue;
       const a = AXR.arxivIdFromUrl(h);
       if (a && !ids.arxivId) ids.arxivId = a;
-      const d = /doi\.org\/(10\.[^?#\s]+)/i.exec(h);
-      if (d && !ids.doi) ids.doi = decodeURIComponent(d[1]);
-      if (/^https?:/i.test(h) && !ids.urls.includes(h)) ids.urls.push(h);
+      const d = /doi\.org\/(10\.[^?#\s]+)/i.exec(h) || /[?&](?:doi|rft_id=info:doi\/|rft\.doi)=?(10\.[^&#\s]+)/i.exec(h);
+      if (d && !ids.doi) { try { ids.doi = decodeURIComponent(d[1]); } catch { ids.doi = d[1]; } }
+      const pm = /(?:pubmed\.ncbi\.nlm\.nih\.gov\/|ncbi\.nlm\.nih\.gov\/pubmed\/|[?&](?:list_uids|pmid|access_num)=)(\d{4,9})\b/i.exec(h);
+      if (pm && !ids.pmid) ids.pmid = pm[1];
+      let host = "";
+      try { host = new URL(h).hostname; } catch {}
+      if (/^https?:/i.test(h) && !INDEX_HOST.test(host) && !ids.urls.includes(h)) ids.urls.push(h);
     }
     const t = text || "";
     if (!ids.arxivId) {
@@ -123,6 +133,11 @@
       const ad = /^10\.48550\/arxiv\.(.+)$/i.exec(ids.doi);
       if (ad) ids.arxivId = ad[1];
     }
+    if (!ids.pmid) {
+      const pm = /\bPMID:?\s*(\d{4,9})\b/i.exec(t);
+      if (pm) ids.pmid = pm[1];
+    }
+    if (ids.doi) ids.doi = ids.doi.replace(/[.,;)\]]+$/, "");
     if (!ids.urls.length) {
       for (const m of t.matchAll(/https?:\/\/[^\s<>"]+/g)) ids.urls.push(m[0].replace(/[.,;)\]]+$/, ""));
     }
@@ -165,6 +180,8 @@
       L.push({ key: "pdf", label: "PDF", href: meta.pdfUrl, primary: true });
     }
     if (doi) L.push({ key: "doi", label: "DOI", href: `https://doi.org/${doi}`, primary: !arxivId && !meta?.pdfUrl });
+    const pmid = meta?.pmid || ids.pmid;
+    if (pmid) L.push({ key: "pubmed", label: "PubMed", href: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` });
     if (meta?.s2Url) L.push({ key: "s2", label: "Semantic Scholar", href: meta.s2Url });
     if (!arxivId && !doi && !meta?.pdfUrl) {
       for (const u of (ids.urls || []).slice(0, 2)) {
