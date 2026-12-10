@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "arXiv Reader",
-  "version": "1.0.0",
-  "description": "A modern reading view for arXiv: restyled abstracts and HTML papers, a themed PDF viewer, and reference pop-ups with direct links.",
-  "homepage_url": "https://github.com/adithyamauryakr/arxviv-reader",
+  "name": "PaperFolio",
+  "version": "1.1.0",
+  "description": "PaperFolio: a calm, modern reading view for research papers on arXiv, bioRxiv, ChemRxiv and journals, with a PDF viewer and reference pop-ups.",
+  "homepage_url": "https://github.com/adithyamauryakr/paperfolio",
   "minimum_chrome_version": "140",
   "icons": {
     "16": "icons/icon16.png",
@@ -12,7 +12,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "arXiv Reader settings",
+    "default_title": "PaperFolio",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -22,7 +22,20 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["storage", "declarativeNetRequestWithHostAccess"],
+  "commands": {
+    "toggle-reader": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Open or close the reader view on this page"
+    }
+  },
+  "permissions": [
+    "storage",
+    "declarativeNetRequestWithHostAccess",
+    "scripting",
+    "activeTab"
+  ],
   "host_permissions": [
     "https://arxiv.org/*",
     "https://www.arxiv.org/*",
@@ -31,13 +44,91 @@
     "https://ar5iv.org/*",
     "https://api.semanticscholar.org/*",
     "https://api.openalex.org/*",
-    "https://api.crossref.org/*"
+    "https://api.crossref.org/*",
+    "https://*.biorxiv.org/*",
+    "https://*.medrxiv.org/*",
+    "https://*.chemrxiv.org/*",
+    "https://*.europepmc.org/*",
+    "https://*.nature.com/*",
+    "https://*.springer.com/*",
+    "https://*.springeropen.com/*",
+    "https://*.biomedcentral.com/*",
+    "https://*.sciencedirect.com/*",
+    "https://*.cell.com/*",
+    "https://*.thelancet.com/*",
+    "https://*.wiley.com/*",
+    "https://*.tandfonline.com/*",
+    "https://*.science.org/*",
+    "https://*.pnas.org/*",
+    "https://*.annualreviews.org/*",
+    "https://*.royalsocietypublishing.org/*",
+    "https://*.ascelibrary.org/*",
+    "https://*.ahajournals.org/*",
+    "https://*.liebertpub.com/*",
+    "https://*.emerald.com/*",
+    "https://*.karger.com/*",
+    "https://*.thieme-connect.com/*",
+    "https://*.nejm.org/*",
+    "https://*.embopress.org/*",
+    "https://*.worldscientific.com/*",
+    "https://*.jamanetwork.com/*",
+    "https://*.ashpublications.org/*",
+    "https://*.aacrjournals.org/*",
+    "https://*.bmj.com/*",
+    "https://*.jneurosci.org/*",
+    "https://*.rupress.org/*",
+    "https://*.jci.org/*",
+    "https://*.mdpi.com/*",
+    "https://*.frontiersin.org/*",
+    "https://*.cambridge.org/*",
+    "https://*.peerj.com/*",
+    "https://*.f1000research.com/*",
+    "https://*.researchsquare.com/*",
+    "https://*.preprints.org/*",
+    "https://*.osf.io/*",
+    "https://*.psyarxiv.com/*",
+    "https://*.ssrn.com/*",
+    "https://*.elifesciences.org/*",
+    "https://pmc.ncbi.nlm.nih.gov/*",
+    "https://pubs.acs.org/*",
+    "https://journals.sagepub.com/*",
+    "https://dl.acm.org/*",
+    "https://epubs.siam.org/*",
+    "https://journals.asm.org/*",
+    "https://journals.physiology.org/*",
+    "https://www.jstage.jst.go.jp/*",
+    "https://journals.aps.org/*",
+    "https://academic.oup.com/*",
+    "https://pubs.aip.org/*",
+    "https://direct.mit.edu/*",
+    "https://pubs.geoscienceworld.org/*",
+    "https://journals.plos.org/*",
+    "https://ieeexplore.ieee.org/*",
+    "https://iopscience.iop.org/*",
+    "https://pubs.rsc.org/*",
+    "https://www.ncbi.nlm.nih.gov/pmc/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ],
   "content_scripts": [
     {
-      "matches": ["https://arxiv.org/abs/*", "https://www.arxiv.org/abs/*"],
-      "css": ["content/fonts.css", "content/base.css", "content/abs.css"],
-      "js": ["common/settings.js", "common/refs.js", "common/ui.js", "content/abs.js"],
+      "matches": [
+        "https://arxiv.org/abs/*",
+        "https://www.arxiv.org/abs/*"
+      ],
+      "css": [
+        "content/fonts.css",
+        "content/base.css",
+        "content/abs.css"
+      ],
+      "js": [
+        "common/settings.js",
+        "common/refs.js",
+        "common/ui.js",
+        "content/abs.js"
+      ],
       "run_at": "document_start"
     },
     {
@@ -48,19 +139,124 @@
         "https://ar5iv.org/html/*",
         "https://ar5iv.org/abs/*"
       ],
-      "css": ["content/fonts.css", "content/base.css", "content/html.css"],
-      "js": ["common/settings.js", "common/refs.js", "common/ui.js", "content/html.js"],
+      "css": [
+        "content/fonts.css",
+        "content/base.css",
+        "content/html.css"
+      ],
+      "js": [
+        "common/settings.js",
+        "common/refs.js",
+        "common/ui.js",
+        "content/html.js"
+      ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.biorxiv.org/*",
+        "https://*.medrxiv.org/*",
+        "https://*.chemrxiv.org/*",
+        "https://*.europepmc.org/*",
+        "https://*.nature.com/*",
+        "https://*.springer.com/*",
+        "https://*.springeropen.com/*",
+        "https://*.biomedcentral.com/*",
+        "https://*.sciencedirect.com/*",
+        "https://*.cell.com/*",
+        "https://*.thelancet.com/*",
+        "https://*.wiley.com/*",
+        "https://*.tandfonline.com/*",
+        "https://*.science.org/*",
+        "https://*.pnas.org/*",
+        "https://*.annualreviews.org/*",
+        "https://*.royalsocietypublishing.org/*",
+        "https://*.ascelibrary.org/*",
+        "https://*.ahajournals.org/*",
+        "https://*.liebertpub.com/*",
+        "https://*.emerald.com/*",
+        "https://*.karger.com/*",
+        "https://*.thieme-connect.com/*",
+        "https://*.nejm.org/*",
+        "https://*.embopress.org/*",
+        "https://*.worldscientific.com/*",
+        "https://*.jamanetwork.com/*",
+        "https://*.ashpublications.org/*",
+        "https://*.aacrjournals.org/*",
+        "https://*.bmj.com/*",
+        "https://*.jneurosci.org/*",
+        "https://*.rupress.org/*",
+        "https://*.jci.org/*",
+        "https://*.mdpi.com/*",
+        "https://*.frontiersin.org/*",
+        "https://*.cambridge.org/*",
+        "https://*.peerj.com/*",
+        "https://*.f1000research.com/*",
+        "https://*.researchsquare.com/*",
+        "https://*.preprints.org/*",
+        "https://*.osf.io/*",
+        "https://*.psyarxiv.com/*",
+        "https://*.ssrn.com/*",
+        "https://*.elifesciences.org/*",
+        "https://pmc.ncbi.nlm.nih.gov/*",
+        "https://pubs.acs.org/*",
+        "https://journals.sagepub.com/*",
+        "https://dl.acm.org/*",
+        "https://epubs.siam.org/*",
+        "https://journals.asm.org/*",
+        "https://journals.physiology.org/*",
+        "https://www.jstage.jst.go.jp/*",
+        "https://journals.aps.org/*",
+        "https://academic.oup.com/*",
+        "https://pubs.aip.org/*",
+        "https://direct.mit.edu/*",
+        "https://pubs.geoscienceworld.org/*",
+        "https://journals.plos.org/*",
+        "https://ieeexplore.ieee.org/*",
+        "https://iopscience.iop.org/*",
+        "https://pubs.rsc.org/*",
+        "https://www.ncbi.nlm.nih.gov/pmc/*"
+      ],
+      "js": [
+        "common/settings.js",
+        "common/refs.js",
+        "common/ui.js",
+        "common/sites.js",
+        "common/article.js",
+        "common/reader.js",
+        "content/journal.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["fonts/*", "common/ui.css", "viewer/*", "lib/*", "icons/*"],
+      "resources": [
+        "fonts/*",
+        "common/ui.css",
+        "viewer/*",
+        "lib/*",
+        "icons/*"
+      ],
       "matches": [
         "https://arxiv.org/*",
         "https://www.arxiv.org/*",
         "https://ar5iv.labs.arxiv.org/*",
         "https://ar5iv.org/*"
+      ]
+    },
+    {
+      "resources": [
+        "fonts/*",
+        "common/ui.css",
+        "common/reader.css",
+        "content/base.css",
+        "content/journal.css",
+        "icons/*"
+      ],
+      "matches": [
+        "https://*/*",
+        "http://*/*"
       ]
     }
   ],

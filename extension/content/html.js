@@ -34,7 +34,7 @@
   try {
     build();
   } catch (e) {
-    console.error("[arXiv Reader]", e);
+    console.error("[PaperFolio]", e);
   }
   html.classList.remove("axr-pending");
   clearTimeout(failsafe);
@@ -319,18 +319,39 @@
           return a && article.contains(a) && !a.closest(".ltx_bibliography") ? a : null;
         },
         getInfo: (a) => {
-          const li = bibFor(a);
-          if (!li) return null;
-          const info = entryInfo(li);
-          return {
-            text: info.text, title: info.title, ids: info.ids, meta: info.lookup(),
-            onJump: () => {
-              li.scrollIntoView({ behavior: "smooth", block: "center" });
-              li.classList.remove("axr-flash");
-              void li.offsetWidth;
-              li.classList.add("axr-flash");
-            }
+          const one = (li) => {
+            const info = entryInfo(li);
+            const label = ($(".ltx_tag_bibitem", li)?.textContent || "").replace(/[\[\]().\s]/g, "");
+            return {
+              text: info.text, title: info.title, ids: info.ids, label: label && label.length <= 6 ? label : "",
+              meta: () => info.lookup(),
+              onJump: () => {
+                li.scrollIntoView({ behavior: "smooth", block: "center" });
+                li.classList.remove("axr-flash");
+                void li.offsetWidth;
+                li.classList.add("axr-flash");
+              }
+            };
           };
+          // Citations written together ("[3, 5–8]", "(Smith 2020; Jones 2021)") show as one list.
+          const run = AXR.citeRun(a, "a[href*='#bib.']");
+          const all = $$("li.ltx_bibitem", article);
+          const lis = [];
+          let focus = 0;
+          run.members.forEach((el, j) => {
+            const li = bibFor(el);
+            if (!li) return;
+            if (el === a) focus = lis.indexOf(li) >= 0 ? lis.indexOf(li) : lis.length;
+            if (!lis.includes(li)) lis.push(li);
+            // "5–8" as two links: the entries in between, in bibliography order.
+            const next = run.dash[j] && run.members[j + 1] && bibFor(run.members[j + 1]);
+            if (next) {
+              const x = all.indexOf(li), y = all.indexOf(next);
+              if (x >= 0 && y > x && y - x <= 60) for (let k = x + 1; k < y; k++) if (!lis.includes(all[k])) lis.push(all[k]);
+            }
+          });
+          if (!lis.length) return null;
+          return { group: lis.map(one), focus };
         }
       });
 

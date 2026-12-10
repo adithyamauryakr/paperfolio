@@ -22,8 +22,8 @@ async function syncPdfRule() {
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [REDIRECT_RULE], addRules: add });
 }
 
-chrome.runtime.onInstalled.addListener(() => { syncPdfRule(); pruneCache(); });
-chrome.runtime.onStartup.addListener(() => { syncPdfRule(); pruneCache(); });
+chrome.runtime.onInstalled.addListener(() => { syncPdfRule(); pruneCache(); syncAnySite(); });
+chrome.runtime.onStartup.addListener(() => { syncPdfRule(); pruneCache(); syncAnySite(); });
 chrome.storage.onChanged.addListener((ch, area) => { if (area === "sync" && ch.axrSettings) syncPdfRule(); });
 
 // "Open in the browser's own viewer": let one navigation of this tab through.
@@ -38,6 +38,60 @@ async function openRawPdf(tabId, url) {
   });
   await chrome.tabs.update(tabId, { url });
   setTimeout(() => chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [id] }), 8000);
+}
+
+// ======================= journal reader on other sites =======================
+// Scripts of the journal reader, in load order (same list as the manifest's content script).
+const JOURNAL_JS = ["common/settings.js", "common/refs.js", "common/ui.js", "common/sites.js", "common/article.js", "common/reader.js", "content/journal.js"];
+const ANY_SITE = ["https://*/*", "http://*/*"];
+const ARXIV_PAGES = ["https://arxiv.org/*", "https://www.arxiv.org/*", "https://ar5iv.labs.arxiv.org/*", "https://ar5iv.org/*", "https://export.arxiv.org/*"];
+
+// With the optional "all websites" permission, run the article detector everywhere.
+async function syncAnySite() {
+  const granted = await chrome.permissions.contains({ origins: ANY_SITE }).catch(() => false);
+  const have = await chrome.scripting.getRegisteredContentScripts({ ids: ["axr-any"] }).catch(() => []);
+  if (granted && !have.length) {
+    await chrome.scripting.registerContentScripts([{
+      id: "axr-any", matches: ANY_SITE, excludeMatches: ARXIV_PAGES, js: JOURNAL_JS, runAt: "document_idle", persistAcrossSessions: true
+    }]).catch((e) => console.warn("[PaperFolio]", e));
+  } else if (!granted && have.length) {
+    await chrome.scripting.unregisterContentScripts({ ids: ["axr-any"] }).catch(() => {});
+  }
+}
+chrome.permissions.onAdded.addListener(syncAnySite);
+chrome.permissions.onRemoved.addListener(syncAnySite);
+
+// Toolbar popup button / keyboard shortcut: toggle the reader in a tab, injecting it if needed
+// (activeTab grants access to the current page for this).
+async function toggleReader(tabId) {
+  const run = (o) => chrome.scripting.executeScript({ target: { tabId }, ...o });
+  const [{ result } = {}] = await run({
+    func: () => {
+      const A = globalThis.AXR;
+      if (A?.journal) { A.journal.toggle(); return "ok"; }
+      if (A?.isTempOff && /(^|\.)(arxiv\.org|ar5iv\.org)$/.test(location.hostname)) {
+        if (A.isTempOff()) { try { sessionStorage.removeItem("axr-off"); } catch {} location.reload(); } else A.showOriginal();
+        return "ok";
+      }
+      return "missing";
+    }
+  });
+  if (result !== "missing") return true;
+  await run({ files: JOURNAL_JS });
+  await run({ func: () => globalThis.AXR?.journal?.open({ manual: true }) });
+  return true;
+}
+chrome.commands?.onCommand.addListener((cmd, tab) => {
+  if (cmd === "toggle-reader" && tab?.id != null) toggleReader(tab.id).catch(() => {});
+});
+
+// Open a journal PDF in the built-in viewer, in the same tab.
+function openViewer(tabId, { url, doi, title, back }) {
+  const q = new URLSearchParams({ file: url });
+  if (doi) q.set("doi", doi);
+  if (title) q.set("title", title);
+  if (back) q.set("back", back);
+  return chrome.tabs.update(tabId, { url: chrome.runtime.getURL("viewer/viewer.html") + "?" + q });
 }
 
 // ======================= cache =======================
@@ -124,6 +178,7 @@ function fromS2(p) {
     citationCount: p.citationCount ?? null,
     arxivId: p.externalIds?.ArXiv || null,
     doi: p.externalIds?.DOI || null,
+    pmid: p.externalIds?.PubMed || null,
     pdfUrl: pdf,
     s2Url: p.url || (p.paperId ? `https://www.semanticscholar.org/paper/${p.paperId}` : null),
     source: "Semantic Scholar"
@@ -221,6 +276,34 @@ async function crossref(doi) {
   };
 }
 
+// A paper's reference list from Crossref (open for most publishers). Entries carry a DOI and
+// sometimes a title; they are "partial": the card resolves the DOI for the full record.
+async function crossrefRefs(doi) {
+  const res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
+  if (!res.ok) { if (res.status === 404) return null; throw new Error("Crossref " + res.status); }
+  const refs = (await res.json()).message?.reference || [];
+  const out = refs.map((r) => ({
+    title: r["article-title"] || r["volume-title"] || "",
+    text: r.unstructured || "",
+    authors: r.author ? [r.author] : [],
+    year: Number(r.year) || null,
+    venue: r["journal-title"] || "",
+    doi: r.DOI || null,
+    partial: true,
+    source: "Crossref"
+  })).filter((m) => m.doi || m.title);
+  return out.length ? out : null;
+}
+
+async function crossrefBibtex(doi) {
+  return cached("bibdoi:" + doi.toLowerCase(), 30 * DAY, async () => {
+    const res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}/transform/application/x-bibtex`);
+    if (!res.ok) return null;
+    const t = (await res.text()).trim();
+    return t.startsWith("@") ? t : null;
+  });
+}
+
 // First non-null result wins. If nothing was found *and* a source errored (e.g. rate
 // limit), throw so the miss isn't cached as "not found".
 const tryAll = async (...fns) => {
@@ -233,7 +316,19 @@ const tryAll = async (...fns) => {
 };
 
 // ======================= operations =======================
-async function paperRefs(arxivId) {
+async function paperRefs({ arxivId, doi }) {
+  if (!arxivId && doi) {
+    const key = doi.toLowerCase();
+    return cached("refsdoi:" + key, 14 * DAY, () => tryAll(
+      async () => {
+        const out = [];
+        const j = await s2(`paper/DOI:${encodeURIComponent(doi)}/references?fields=${S2_FIELDS}&limit=1000`, { retries: 2 });
+        for (const r of j?.data || []) { const m = fromS2(r.citedPaper); if (m) out.push(m); }
+        return out.length ? out : null;
+      },
+      () => crossrefRefs(doi)
+    ).then((v) => v || []));
+  }
   const id = AXR.stripVersion(arxivId);
   return cached("refs:" + id, 14 * DAY, async () => {
     const out = [];
@@ -249,7 +344,7 @@ async function paperRefs(arxivId) {
   });
 }
 
-async function resolveRef({ arxivId, doi, title, text }) {
+async function resolveRef({ arxivId, doi, pmid, title, text }) {
   let v = null;
   let err = null;
   const step = async (fn) => { try { return await fn(); } catch (e) { err = e; return null; } };
@@ -261,6 +356,9 @@ async function resolveRef({ arxivId, doi, title, text }) {
   if (!v && doi) {
     v = await step(() => cached("doi:" + doi.toLowerCase(), 30 * DAY, () =>
       tryAll(async () => fromS2(await s2(`paper/DOI:${encodeURIComponent(doi)}?fields=${S2_FIELDS}`)), () => crossref(doi))));
+  }
+  if (!v && pmid) {
+    v = await step(() => cached("pm:" + pmid, 30 * DAY, async () => fromS2(await s2(`paper/PMID:${encodeURIComponent(pmid)}?fields=${S2_FIELDS}`))));
   }
   if (!v && title && title.length > 8) {
     v = await step(() => cached("t:" + AXR.norm(title).slice(0, 200), 30 * DAY, () =>
@@ -292,9 +390,11 @@ async function arxivBibtex(arxivId) {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const reply = (p) => p.then((v) => sendResponse({ ok: true, value: v }), (e) => sendResponse({ ok: false, error: String(e?.message || e) }));
   switch (msg?.type) {
-    case "paperRefs": reply(paperRefs(msg.arxivId)); return true;
+    case "paperRefs": reply(paperRefs(msg)); return true;
     case "resolve": reply(resolveRef(msg)); return true;
-    case "bibtex": reply(arxivBibtex(msg.arxivId)); return true;
+    case "bibtex": reply(msg.arxivId ? arxivBibtex(msg.arxivId) : msg.doi ? crossrefBibtex(msg.doi) : Promise.resolve(null)); return true;
+    case "openViewer": reply(openViewer(sender.tab?.id ?? msg.tabId, msg)); return true;
+    case "toggleReader": reply(toggleReader(msg.tabId)); return true;
     case "openRawPdf": reply(openRawPdf(sender.tab?.id ?? msg.tabId, msg.url)); return true;
   }
   return false;
