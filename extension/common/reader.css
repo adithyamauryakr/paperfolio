@@ -21,6 +21,11 @@
 math, math * { font-family: 'Libertinus Math', 'STIX Two Math', 'Cambria Math', math !important; }
 math { font-size: 1.02em; }
 math[display="block"] { display: block math; margin: 1em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+/* display equation + its number, number on the right */
+.axr-eq { display: flex; align-items: center; gap: 1.2em; margin: 1em 0; }
+.axr-eq > :first-child { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.axr-eq math[display="block"] { margin: 0; }
+.axr-eqno { flex: none; color: var(--axr-muted); font-variant-numeric: tabular-nums; }
 
 /* ---------- front matter ---------- */
 .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 18px; font: 500 13px/1.4 var(--ui); color: var(--axr-muted); }
