@@ -536,7 +536,7 @@
         rendered.push(p);
         assist ||= p.querySelector(".MJX_Assistive_MathML math");
       }
-      let math = /mml/.test(type) ? parseMath(s.textContent) : assist?.cloneNode(true);
+      let math = /mml/.test(type) ? parseMath(s.textContent) : assist?.cloneNode(true) || (!rendered.length ? AXR.texToMathML(s.textContent, display) : null);
       if (math) {
         if (display || rendered.some((r) => /Display/.test(r.className))) math.setAttribute("display", "block");
         rendered.forEach((r) => r.remove());
@@ -558,6 +558,86 @@
     }
     $$(".MathJax_Preview", c).forEach((p) => p.remove());
     // Hidden copies of the MathML that sit next to a formula image are dropped by markHidden.
+    texToMath(c);
+    numberEquations(c);
+  }
+
+  // LaTeX → MathML with Temml (lib/temml). Returns a <math> element, or null if it can't be parsed.
+  AXR.texToMathML = (tex, display) => {
+    const T = globalThis.temml;
+    tex = String(tex || "").trim();
+    if (!T || !tex) return null;
+    for (const src of [tex, mathjaxisms(tex)]) {
+      try {
+        const m = parseMath(T.renderToString(src, { displayMode: !!display, throwOnError: true, trust: false }));
+        if (m && display) m.setAttribute("display", "block");
+        return m;
+      } catch {}
+      if (mathjaxisms(tex) === tex) break;
+    }
+    return null;
+  };
+  // MathJax accepts a few things Temml doesn't, and publishers' TeX (Springer Nature) uses them:
+  // column specs like {*{20}l} (= 20 × l) and \hfill inside arrays.
+  const mathjaxisms = (t) => t
+    .replace(/\*\{(\d{1,2})\}(\{[^{}]*\}|[^{}\s])/g, (m, n, s) => s.replace(/^\{|\}$/g, "").repeat(Math.min(+n, 40)))
+    .replace(/\\hfill\b/g, "");
+
+  // TeX the page left as text: MathJax that typesets lazily (on scroll) or not at all, e.g.
+  // Nature's <span class="mathjax-tex">$$…$$</span>. Delimiters: $$…$$, \[…\], \(…\), and $…$
+  // only inside elements marked as TeX (a lone $ in prose is usually money).
+  const TEX_DELIM = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
+  const TEX_DELIM_ALL = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(?<![\\$])\$([^$\n]+?)\$(?!\$)/g;
+  const TEX_HOST = ".mathjax-tex, .tex, .tex-math, .math-tex, [class~='math'], .inline-formula, .disp-formula, .equation";
+  function texToMath(c) {
+    if (!globalThis.temml) return;
+    const nodes = [];
+    const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!/\$|\\[([]/.test(n.data)) continue;
+      if (n.parentElement?.closest("math, script, style, code, pre, kbd, samp, textarea, [data-axr-mjx]")) continue;
+      nodes.push(n);
+    }
+    for (const n of nodes) {
+      const re = n.parentElement?.closest(TEX_HOST) ? TEX_DELIM_ALL : TEX_DELIM;
+      re.lastIndex = 0;
+      const s = n.data;
+      const frag = document.createDocumentFragment();
+      let last = 0, changed = false;
+      for (let m; (m = re.exec(s));) {
+        const display = m[1] != null || m[2] != null;
+        const math = AXR.texToMathML(m[1] ?? m[2] ?? m[3] ?? m[4], display);
+        if (!math) continue; // not valid TeX: leave the text as it is
+        frag.append(s.slice(last, m.index), math);
+        last = m.index + m[0].length;
+        changed = true;
+      }
+      if (!changed) continue;
+      frag.append(s.slice(last));
+      n.replaceWith(frag);
+    }
+  }
+
+  // A display equation with its number beside it ("(1)" in a sibling element) → one row, number on the right.
+  const EQ_NO = /^\(\s*[A-Za-z]{0,3}\.?\s*\d+(?:\.\d+)*[a-z]?\s*\)$/;
+  function numberEquations(c) {
+    for (const m of $$('math[display="block"]', c)) {
+      let box = m;
+      while (box.parentElement && box.parentElement !== c && !/^(P|LI|TD|TH|FIGURE|SECTION)$/.test(box.parentElement.tagName) &&
+        txt(box.parentElement) === txt(m)) box = box.parentElement;
+      if (box.parentElement?.classList.contains("axr-eq")) continue;
+      const no = [box.nextElementSibling, box.previousElementSibling].find((e) => e && !e.querySelector("math") && EQ_NO.test(txt(e)));
+      if (!no) continue;
+      const row = document.createElement("div");
+      row.className = "axr-eq";
+      box.before(row);
+      const label = document.createElement("span");
+      label.className = "axr-eqno";
+      label.textContent = txt(no);
+      if (no.id) label.id = no.id;
+      no.remove();
+      row.append(box, label);
+    }
   }
 
   // ===================================================================== references

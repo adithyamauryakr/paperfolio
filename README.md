@@ -106,7 +106,7 @@ extension/            ← the extension itself (load this folder in the browser)
   common/reader.js    journal reading view (+ reader.css)
   viewer/             PDF viewer (PDF.js)
   popup/              toolbar popup
-  fonts/  lib/pdfjs/  bundled third-party assets
+  fonts/  lib/        bundled third-party assets (PDF.js, Temml)
 tools/
   screenshots.mjs     renders README + store screenshots with the real extension
   promo.mjs, promo.html   renders the store promo tile and marquee
@@ -144,7 +144,7 @@ No analytics or tracking. Settings and a metadata cache are stored in your brows
 
 ## Licences
 
-Extension code: [MIT](LICENSE). PDF.js: Apache-2.0. Libertinus, Computer Modern Unicode, EB Garamond, Inter, JetBrains Mono: SIL Open Font License 1.1 (licence files in `extension/fonts/`).
+Extension code: [MIT](LICENSE). PDF.js: Apache-2.0. Temml (LaTeX → MathML for journal pages): MIT. Libertinus, Computer Modern Unicode, EB Garamond, Inter, JetBrains Mono: SIL Open Font License 1.1 (licence files in `extension/fonts/`).
 
 ---
 

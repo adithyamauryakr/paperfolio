@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PaperFolio",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "PaperFolio: a calm, modern reading view for research papers on arXiv, bioRxiv, ChemRxiv and journals, with a PDF viewer and reference pop-ups.",
   "homepage_url": "https://github.com/adithyamauryakr/paperfolio",
   "minimum_chrome_version": "140",
@@ -222,6 +222,7 @@
         "common/refs.js",
         "common/ui.js",
         "common/sites.js",
+        "lib/temml/temml.min.js",
         "common/article.js",
         "common/reader.js",
         "content/journal.js"

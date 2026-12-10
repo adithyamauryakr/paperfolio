@@ -42,7 +42,7 @@ async function openRawPdf(tabId, url) {
 
 // ======================= journal reader on other sites =======================
 // Scripts of the journal reader, in load order (same list as the manifest's content script).
-const JOURNAL_JS = ["common/settings.js", "common/refs.js", "common/ui.js", "common/sites.js", "common/article.js", "common/reader.js", "content/journal.js"];
+const JOURNAL_JS = ["common/settings.js", "common/refs.js", "common/ui.js", "common/sites.js", "lib/temml/temml.min.js", "common/article.js", "common/reader.js", "content/journal.js"];
 const ANY_SITE = ["https://*/*", "http://*/*"];
 const ARXIV_PAGES = ["https://arxiv.org/*", "https://www.arxiv.org/*", "https://ar5iv.labs.arxiv.org/*", "https://ar5iv.org/*", "https://export.arxiv.org/*"];
 
